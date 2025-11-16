@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Toleright – لمّس التسامح</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background: #000;
+            font-family: 'Tajawal', sans-serif;
+            color: #fff;
+        }
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        #msg {
+            position: absolute;
+            bottom: 10%;
+            width: 100%;
+            text-align: center;
+            font-size: 1.4em;
+            opacity: 0;
+            transition: opacity 2s;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="msg"></div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const msg = document.getElementById('msg');
+
+    let w = canvas.width = window.innerWidth;
+    let h = canvas.height = window.innerHeight;
+
+    let touching = false;
+    let startTime = 0;
+    let particles = [];
+    let hue = 0;
+
+    const messages = [
+        "التسامح نور يبدأ من داخلك.",
+        "كل لمسة تزيل ظلاماً وتزرع أملاً.",
+        "أعطِ وقتاً للنور، يعطِ جمالاً لا يُوصف.",
+        "ما يُكتب بالضوء لا يُمحى بالظلام.",
+        "التسامح لغة لا تُترجم، تُحسّ."
+    ];
+
+    window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+    });
+
+    function Particle(x, y) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 10 + 6;
+        this.speedX = (Math.random() - 0.5) * 2.5;
+        this.speedY = (Math.random() - 0.5) * 2.5;
+        this.color = `hsl(${hue}, 100%, 65%)`;
+        this.life = 120;
+    }
+
+    Particle.prototype.update = function() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.life -= 1;
+        this.size *= 0.985;
+    };
+
+    Particle.prototype.draw = function() {
+        ctx.save();
+        ctx.globalAlpha = this.life / 120;
+        ctx.shadowBlur = 25;
+        ctx.shadowColor = this.color;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    };
+
+    function drawTolerance() {
+        ctx.save();
+        const fontSize = w / 4;
+        ctx.font = `bold ${fontSize}px 'Tajawal', sans-serif`;
+        ctx.fillStyle = `hsla(${hue}, 100%, 70%, 0.12)`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowBlur = 40;
+        ctx.shadowColor = `hsl(${hue}, 100%, 70%)`;
+        ctx.fillText('تسامح', w / 2, h / 2);
+        ctx.restore();
+    }
+
+    function animate() {
+        ctx.fillStyle = 'rgba(0,0,0,0.06)';
+        ctx.fillRect(0, 0, w, h);
+
+        if (touching) {
+            hue = (hue + 0.7) % 360;
+            const elapsed = Date.now() - startTime;
+            if (elapsed > 1500) drawTolerance();
+            for (let i = 0; i < 6; i++) {
+                particles.push(new Particle(
+                    w / 2 + (Math.random() - 0.5) * 400,
+                    h / 2 + (Math.random() - 0.5) * 400
+                ));
+            }
+        }
+
+        particles = particles.filter(p => p.life > 0);
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+
+        requestAnimationFrame(animate);
+    }
+
+    function start(e) {
+        touching = true;
+        startTime = Date.now();
+        msg.style.opacity = 0;
+    }
+
+    function end() {
+        touching = false;
+        const randomMsg = messages[Math.floor(Math.random() * messages.length)];
+        msg.textContent = randomMsg;
+        setTimeout(() => {
+            msg.style.opacity = 1;
+        }, 1500);
+    }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', start, {passive: true});
+    canvas.addEventListener('touchend', end);
+
+    animate();
+</script>
+</body>
+  </html>
+  
